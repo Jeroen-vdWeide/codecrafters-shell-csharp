@@ -32,7 +32,14 @@ public class ExecutableCommand : IShellCommand
             return;
         }
 
-        var process = Process.Start(path, args);
-        process.WaitForExit();
+        var allArgs = string.Join(" ", args);
+        var commandLine = OperatingSystem.IsWindows() ? $"\"{path}\" {allArgs}" : $"exec -a \"{command}\" \"{path}\" {allArgs}";
+        var shell = OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh";
+        var shellArgs = OperatingSystem.IsWindows() ? $"/c \"{commandLine}\"" : $"-c \"{commandLine}\"";
+
+        var startInfo = new ProcessStartInfo { FileName = shell, Arguments = shellArgs, UseShellExecute = false };
+
+        var process = Process.Start(startInfo);
+        process?.WaitForExit();
     }
 }
