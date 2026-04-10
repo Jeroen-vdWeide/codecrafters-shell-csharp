@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using src.commands.interfaces;
 using src.commands.resolvers;
+using src.shellCore.factories;
 
 namespace src.commands.implementations;
 
@@ -23,7 +24,7 @@ public class ExecutableCommand : IShellCommand
         }
 
         var command = parts[0];
-        var args = parts.Skip(1);
+        var args = parts.Skip(1).ToArray();
 
         var path = _pathResolver.FindExecutable(command);
         if (path == null)
@@ -32,12 +33,7 @@ public class ExecutableCommand : IShellCommand
             return;
         }
 
-        var allArgs = string.Join(" ", args);
-        var commandLine = OperatingSystem.IsWindows() ? $"\"{path}\" {allArgs}" : $"exec -a \"{command}\" \"{path}\" {allArgs}";
-        var shell = OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh";
-        var shellArgs = OperatingSystem.IsWindows() ? $"/c \"{commandLine}\"" : $"-c \"{commandLine}\"";
-
-        var startInfo = new ProcessStartInfo { FileName = shell, Arguments = shellArgs, UseShellExecute = false };
+        var startInfo = StartInfoFactory.CreateStartInfo(command, path, args);
 
         var process = Process.Start(startInfo);
         process?.WaitForExit();
