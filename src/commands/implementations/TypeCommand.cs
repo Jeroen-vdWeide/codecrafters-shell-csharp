@@ -18,7 +18,7 @@ public class TypeCommand : IShellCommand
         var command = input[5..]; 
         if (_builtins.Contains(command))
         {
-            Console.WriteLine($"{command} is is a shell builtin");
+            Console.WriteLine($"{command} is a shell builtin");
             return;
         }
 
