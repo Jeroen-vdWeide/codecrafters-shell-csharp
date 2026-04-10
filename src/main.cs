@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 class Program
 {
@@ -30,7 +29,37 @@ class Program
                 }
                 else
                 {
-                    Console.WriteLine($"{command[5..]}: not found");
+                    var directories = Environment.GetEnvironmentVariable("PATH")?
+                                        .Split(Path.PathSeparator) ?? [];
+                    var commandFound = false;
+                    foreach (string directory in directories) 
+                    {
+                        var fullPath = Path.Combine(directory, command[5..]);
+                        var fileExists = File.Exists(fullPath);
+                        if (fileExists) 
+                        {
+                            var isExecutable = false;
+                            if (!OperatingSystem.IsWindows()) 
+                            {
+                                var unixFileMode = File.GetUnixFileMode(fullPath);
+                                isExecutable = (unixFileMode & (UnixFileMode.UserExecute |
+                                                            UnixFileMode.GroupExecute |
+                                                            UnixFileMode.OtherExecute)) != 0;
+                            }
+
+                            if (isExecutable) 
+                            {
+                                Console.WriteLine($"{command[5..]} is {fullPath}");
+                                commandFound = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!commandFound) 
+                    {
+                        Console.WriteLine($"{command[5..]}: not found");
+                    }
                 }
             }
             else
@@ -40,3 +69,4 @@ class Program
         }
     }
 }
+ 
