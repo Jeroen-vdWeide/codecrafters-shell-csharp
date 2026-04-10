@@ -22,22 +22,8 @@ public class Shell : IShell
                 return;
             }
 
-            var commandHandled = false;
-            foreach (var command in _commands)
-            {
-                if (command.CanHandle(input))
-                {
-                    command.Execute(input);
-                    commandHandled = true;
-
-                    break;
-                }
-            }
-
-            if (!commandHandled)
-            {
-                Console.WriteLine($"{input}: command not found");
-            }
+            var command = _commands.First(c => c.CanHandle(input));
+            command.Execute(input);
         }
     }
 }

@@ -14,7 +14,8 @@ public class ShellFactory
         {
             new ExitCommand(),
             new EchoCommand(),
-            new TypeCommand(new PathResolver())
+            new TypeCommand(new PathResolver()),
+            new ExecutableCommand(new PathResolver())
         };
 
         return new Shell(commands);
